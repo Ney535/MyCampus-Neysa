@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Akademik Mahasiswa</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons untuk icon yang modern -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Sembunyikan scrollbar bawaan agar aplikasi terlihat mulus */
+        ::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Transisi halus antar layar SPA */
+        .screen-transition {
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+
+        /* Glassmorphism details */
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
+
+    <!-- ========================================== -->
+    <!-- 1. SPLASH SCREEN (Full Screen Overlay)     -->
+    <!-- ========================================== -->
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-tr from-indigo-600 to-violet-600 z-50 flex flex-col justify-center items-center transition-all duration-700 ease-in-out">
+        <div class="bg-white/10 p-5 rounded-3xl backdrop-blur-md mb-4 shadow-xl animate-bounce">
+            <i data-lucide="graduation-cap" class="w-14 h-14 md:w-18 md:h-18 text-white"></i>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black text-white tracking-wider">M-KAMPUS</h1>
+        <p class="text-indigo-200 text-xs md:text-sm mt-1.5 font-medium tracking-wide">Asisten Akademik DigitalMU</p>
+        
+        <!-- Loading Indicator -->
+        <div class="w-12 h-1 bg-indigo-300/30 rounded-full mt-8 overflow-hidden">
+            <div class="w-1/2 h-full bg-white rounded-full animate-[loading_1.5s_ease-in-out_infinite]"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. LOGIN PAGE (Centered Card Layout)       -->
+    <!-- ========================================== -->
+    <div id="login-page" class="fixed inset-0 bg-slate-950 z-40 hidden flex items-center justify-center px-4.5 transition-all duration-500">
+        <div class="w-full max-w-md bg-slate-900/40 border border-slate-800/80 p-6 md:p-10 rounded-[24px] md:rounded-[32px] backdrop-blur-md shadow-2xl space-y-5 md:space-y-6">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Selamat Datang 👋</h2>
+                <p class="text-slate-400 mt-2 text-xs md:text-sm leading-relaxed">Silakan masuk dengan akun mahasiswa Anda untuk melanjutkan.</p>
+            </div>
+
+            <form id="login-form" class="space-y-4.5 md:space-y-5" onsubmit="handleLogin(event)">
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">NIM</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-3.5 top-3 w-4 h-4 md:w-5 md:h-5 text-slate-500"></i>
+                        <input type="text" id="login-nim" required placeholder="Contoh: 210411001" class="w-full bg-slate-900 border border-slate-800 text-white pl-10 md:pl-12 pr-4 py-2.5 md:py-3.5 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-xs md:text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">Kata Sandi</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3.5 top-3 w-4 h-4 md:w-5 md:h-5 text-slate-500"></i>
+                        <input type="password" required placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 text-white pl-10 md:pl-12 pr-4 py-2.5 md:py-3.5 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-xs md:text-sm">
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 md:py-4 rounded-xl transition-all shadow-lg shadow-indigo-600/30 active:scale-[0.98] text-xs md:text-sm tracking-wide">
+                    Masuk Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2B. FORGOT PASSWORD PAGE (Centered Card)   -->
+    <!-- ========================================== -->
+    <div id="forgot-password-page" class="fixed inset-0 bg-slate-950 z-40 hidden flex items-center justify-center px-4.5 transition-all duration-500 screen-transition">
+        <div class="w-full max-w-md bg-slate-900/40 border border-slate-800/80 p-6 md:p-10 rounded-[24px] md:rounded-[32px] backdrop-blur-md shadow-2xl relative space-y-5 md:space-y-6">
+            <button onclick="backToLogin()" class="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-white transition-colors mb-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Kembali ke Login</span>
+            </button>
+            
+            <div>
+                <div class="w-11 h-11 md:w-13 md:h-13 bg-indigo-600/10 border border-indigo-500/20 rounded-2xl flex items-center justify-center mb-4">
+                    <i data-lucide="key-round" class="w-5 h-5 md:w-6 md:h-6 text-indigo-400"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Atur Ulang Sandi 🔑</h2>
+                <p class="text-slate-400 mt-2 text-xs md:text-sm leading-relaxed">Masukkan NIM terdaftar Anda. Kami akan mengirimkan instruksi pemulihan ke email student Anda.</p>
+            </div>
+
+            <form id="forgot-form" class="space-y-4.5 md:space-y-5" onsubmit="handleForgotPassword(event)">
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">NIM / NRP</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-3.5 top-3 w-4 h-4 md:w-5 md:h-5 text-slate-500"></i>
+                        <input type="text" id="forgot-nim" required placeholder="Contoh: 210411001" class="w-full bg-slate-900 border border-slate-800 text-white pl-10 md:pl-12 pr-4 py-2.5 md:py-3.5 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition-all text-xs md:text-sm">
+                    </div>
+                </div>
+
+                <!-- Pesan Sukses / Error Pemulihan -->
+                <div id="forgot-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 md:p-4 rounded-xl flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>NIM tidak ditemukan dalam database akademik.</span>
+                </div>
+
+                <div id="forgot-success" class="hidden text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-3 md:p-4 rounded-xl flex items-start gap-2.5">
+                    <i data-lucide="check-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-sm">Tautan Terkirim!</p>
+                        <p class="text-slate-400 text-xs leading-relaxed">Sistem telah mengirimkan instruksi pemulihan ke email student Anda.</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-forgot-submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 md:py-4 rounded-xl transition-all shadow-lg shadow-indigo-600/30 active:scale-[0.98] text-xs md:text-sm tracking-wide">
+                    Kirim Instruksi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APPLICATION WRAPPER (DASHBOARD & SPA)-->
+    <!-- ========================================== -->
+    <div id="app-content" class="hidden min-h-screen w-full flex-col bg-slate-950">
+        
+        <!-- Top Header (Full width background, centered content) -->
+        <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+            <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-3.5 md:py-5 flex justify-between items-center w-full">
+                <div class="flex items-center gap-3">
+                    <!-- Foto Profil Header / Fallback Initials NA -->
+                    <div id="header-avatar" class="w-9 h-9 md:w-12 md:h-12 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-white font-black text-sm md:text-base shadow-md relative">
+                        <img id="header-img" src="" alt="Profile" class="w-full h-full object-cover hidden" onerror="handleImgError(this)">
+                        <span id="header-initials">NA</span>
+                    </div>
+                    <div class="space-y-0.5">
+                        <h4 class="text-sm md:text-lg font-bold text-white leading-tight">Neysa Anindytha Ridwan</h4>
+                        <span class="text-[10px] md:text-sm text-indigo-400 font-medium tracking-wide">Komputerisasi Akuntansi</span>
+                    </div>
+                </div>
+                <button onclick="logout()" class="p-2.5 rounded-2xl bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:text-rose-400 transition-all hover:bg-rose-500/10">
+                    <i data-lucide="log-out" class="w-4 h-4 md:w-5 md:h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Container (Beautifully Centered in Wide Screen) -->
+        <main class="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 md:py-10">
+            <div id="spa-container" class="space-y-6 md:space-y-8">
+                <!-- Konten halaman SPA akan di-render di sini oleh JavaScript -->
+            </div>
+        </main>
+
+        <!-- Bottom Navigation (Full width background, centered tabs) -->
+        <nav class="bg-slate-900/95 glass-nav border-t border-slate-800/80 sticky bottom-0 z-30">
+            <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 md:py-3.5 grid grid-cols-5 gap-1.5 w-full">
+                <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 transition-all rounded-2xl">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5"></i>
+                    <span class="text-[9px] md:text-sm font-semibold tracking-wide">Menu</span>
+                </button>
+
+                <button onclick="navigateTo('jadwal')" id="nav-jadwal" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 transition-all rounded-2xl">
+                    <i data-lucide="calendar" class="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5"></i>
+                    <span class="text-[9px] md:text-sm font-semibold tracking-wide">Jadwal</span>
+                </button>
+
+                <button onclick="navigateTo('tugas')" id="nav-tugas" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 transition-all rounded-2xl relative">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5"></i>
+                    <span class="text-[9px] md:text-sm font-semibold tracking-wide">Tugas</span>
+                    <span class="absolute top-1 right-1/2 translate-x-4 md:translate-x-5 w-2 h-2 bg-amber-500 rounded-full"></span>
+                </button>
+
+                <button onclick="navigateTo('notifikasi')" id="nav-notifikasi" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 transition-all rounded-2xl relative">
+                    <i data-lucide="bell" class="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5"></i>
+                    <span class="text-[9px] md:text-sm font-semibold tracking-wide">Notif</span>
+                    <span class="absolute top-1 right-1/2 translate-x-5 md:translate-x-6 bg-rose-500 text-white text-[8px] md:text-xs font-black px-1 min-w-3.5 h-3.5 md:min-w-4.5 md:h-4.5 rounded-full flex items-center justify-center border border-slate-900">3</span>
+                </button>
+
+                <button onclick="navigateTo('profil')" id="nav-profil" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 transition-all rounded-2xl">
+                    <i data-lucide="user-round" class="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5"></i>
+                    <span class="text-[9px] md:text-sm font-semibold tracking-wide">Profil</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SPA ROUTING & APP LOGIC SYSTEM (JS)        -->
+    <!-- ========================================== -->
+    <script>
+        // =========================================================================
+        // KUNCI KONFIGURASI FOTO PROFIL (MENGGUNAKAN LOCALSTORAGE & ATRIBUT SRC)
+        // =========================================================================
+        let USER_PHOTO_URL = localStorage.getItem('user_photo') || "https://placehold.co/150x150/6366f1/ffffff?text=NA"; 
+
+        // Fungsi fallback jika gambar gagal dimuat
+        function handleImgError(imageElement) {
+            imageElement.classList.add('hidden');
+            const initialsElement = imageElement.nextElementSibling;
+            if (initialsElement) {
+                initialsElement.classList.remove('hidden');
+            }
+        }
+
+        // Sinkronisasi foto profil pada elemen header
+        function syncHeaderPhoto() {
+            const headerImg = document.getElementById('header-img');
+            const headerInitials = document.getElementById('header-initials');
+            if (USER_PHOTO_URL && USER_PHOTO_URL.trim() !== "" && USER_PHOTO_URL !== "https://placehold.co/150x150/6366f1/ffffff?text=NA") {
+                headerImg.src = USER_PHOTO_URL;
+                headerImg.classList.remove('hidden');
+                headerInitials.classList.add('hidden');
+            } else {
+                headerImg.classList.add('hidden');
+                headerInitials.classList.remove('hidden');
+            }
+        }
+
+        // Menerima input file unggah foto lokal lalu menyimpannya di LocalStorage
+        function triggerPhotoUpload() {
+            document.getElementById('upload-photo-input').click();
+        }
+
+        function uploadPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Img = e.target.result;
+                    USER_PHOTO_URL = base64Img;
+                    localStorage.setItem('user_photo', base64Img); // Simpan agar awet di browser
+                    
+                    // Update header langsung
+                    syncHeaderPhoto();
+                    
+                    // Update tampilan profil halaman utama langsung jika aktif
+                    const profileImg = document.getElementById('profile-img');
+                    const profileInitials = document.getElementById('profile-initials');
+                    if (profileImg && profileInitials) {
+                        profileImg.src = base64Img;
+                        profileImg.classList.remove('hidden');
+                        profileInitials.classList.add('hidden');
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // =========================================================================
+        // DATA JADWAL UTAMA (SINGLE SOURCE OF TRUTH)
+        // =========================================================================
+        // Menentukan jadwal akademik yang valid & serasi
+        const JADWAL_KULIAH = [
+            { id: 1, hari: 1, namaHari: "Senin", nama: "Analisis Perancangan Sistem Informasi", mulai: "07:30", selesai: "10:10", ruang: "Ruang A206", sks: 3, dosen: "Bpk. Ricky Rohmanto M.Kom", warnaBorder: "border-indigo-500", warnaBgText: "text-indigo-400 bg-indigo-500/10" },
+            { id: 2, hari: 2, namaHari: "Selasa", nama: "Sistem Informasi Akuntansi", mulai: "07:30", selesai: "10:10", ruang: "Ruang A206", sks: 3, dosen: "Bpk. Nano Supriyatno", warnaBorder: "border-emerald-500", warnaBgText: "text-emerald-400 bg-emerald-500/10" },
+            { id: 3, hari: 2, namaHari: "Selasa", nama: "Pemrograman Web Mobile", mulai: "13:30", selesai: "15:10", ruang: "Lab B302", sks: 2, dosen: "Bpk. Iin Solihin M.Kom", warnaBorder: "border-amber-500", warnaBgText: "text-amber-400 bg-amber-500/10" },
+            { id: 4, hari: 4, namaHari: "Kamis", nama: "Akuntansi Biaya", mulai: "07:30", selesai: "09:10", ruang: "Ruang A212", sks: 2, dosen: "Prof. Sugiyanto", warnaBorder: "border-rose-500", warnaBgText: "text-rose-400 bg-rose-500/10" }
+        ];
+
+        // Mode Simulasi Waktu untuk Kemudahan Demo / Pengetesan Real-Time
+        let statusSimulasi = false;
+        let simulasiHari = 2; // Default Selasa
+        let simulasiJamMulai = 14; 
+        let simulasiMenitMulai = 0; // Default 14:00 (Selama jam kelas Pemrograman Web Mobile)
+
+        function setSimulasiMode(aktif, hari = 2, jam = 14, menit = 0) {
+            statusSimulasi = aktif;
+            simulasiHari = hari;
+            simulasiJamMulai = jam;
+            simulasiMenitMulai = menit;
+            
+            // Refresh halaman saat ini agar merefleksikan waktu baru secara real-time
+            const activeNavBtn = document.querySelector('.nav-btn.text-indigo-400');
+            if (activeNavBtn) {
+                const pageId = activeNavBtn.id.replace('nav-', '');
+                navigateTo(pageId);
+            }
+        }
+
+        // Fungsi pembantu menghitung waktu dalam menit dari tengah malam
+        function parseTimeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(":").map(Number);
+            return h * 60 + m;
+        }
+
+        // Mendapatkan status perkuliahan saat ini (Live / Tidak)
+        function dapatkanKelasAktif() {
+            let hariSekarang = new Date().getDay(); // 0=Minggu, 1=Senin, ..., 6=Sabtu
+            if (hariSekarang === 0) hariSekarang = 7; // Sesuaikan jika ada hari ke-7
+            
+            let jamSekarang = new Date().getHours();
+            let menitSekarang = new Date().getMinutes();
+
+            // Jika mode simulasi aktif, gunakan waktu simulasi
+            if (statusSimulasi) {
+                hariSekarang = simulasiHari;
+                jamSekarang = simulasiJamMulai;
+                menitSekarang = simulasiMenitMulai;
+            }
+
+            const waktuSekarangMenit = jamSekarang * 60 + menitSekarang;
+
+            // Cari apakah ada kelas yang sedang berjalan detik ini
+            const kelasCocok = JADWAL_KULIAH.find(kelas => {
+                if (kelas.hari !== hariSekarang) return false;
+                const mulaiMenit = parseTimeToMinutes(kelas.mulai);
+                const selesaiMenit = parseTimeToMinutes(kelas.selesai);
+                return waktuSekarangMenit >= mulaiMenit && waktuSekarangMenit <= selesaiMenit;
+            });
+
+            return {
+                kelas: kelasCocok || null,
+                hari: hariSekarang,
+                jam: jamSekarang,
+                menit: menitSekarang
+            };
+        }
+
+        // =========================================================================
+        // SPA ENGINE GENERATOR (DENGAN RENDERING DINAMIS DAN SINKRONISASI AKTIF)
+        // =========================================================================
+        const pageGenerators = {
+            dashboard: () => {
+                const infoWaktu = dapatkanKelasAktif();
+                const hariNamaDaftar = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+                const stringHari = hariNamaDaftar[infoWaktu.hari] || "Hari Lain";
+                const stringJam = String(infoWaktu.jam).padStart(2, '0') + ":" + String(infoWaktu.menit).padStart(2, '0');
+
+                let liveCardHTML = "";
+
+                if (infoWaktu.kelas) {
+                    // Ada perkuliahan yang sedang berlangsung secara real-life
+                    liveCardHTML = `
+                        <!-- Kelas Live Aktif Sesuai Waktu Riil -->
+                        <div class="bg-slate-900 border-2 border-indigo-500/80 p-4 md:p-6 rounded-2xl md:rounded-3xl flex justify-between items-center shadow-lg relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-600/10 rounded-full blur-2xl"></div>
+                            <div class="space-y-1.5 relative z-10">
+                                <span class="bg-indigo-500/20 text-indigo-300 text-[10px] md:text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5 animate-pulse">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Live Sekarang
+                                </span>
+                                <h4 class="text-sm md:text-lg font-bold text-white mt-1.5">${infoWaktu.kelas.nama}</h4>
+                                <p class="text-[11px] md:text-sm text-slate-300 flex items-center gap-1.5 mt-1">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-indigo-400"></i> ${infoWaktu.kelas.ruang} (${infoWaktu.kelas.mulai} - ${infoWaktu.kelas.selesai})
+                                </p>
+                            </div>
+                            <div class="w-10 h-10 md:w-14 md:h-14 rounded-full bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0 relative z-10">
+                                <i data-lucide="video" class="w-5 h-5 md:w-7 h-7"></i>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Tidak ada kelas aktif, tampilkan fallback & penawaran simulasi
+                    liveCardHTML = `
+                        <!-- Fallback Tidak Ada Kelas Aktif -->
+                        <div class="bg-slate-900/50 border border-slate-800/80 p-5 md:p-6 rounded-2xl md:rounded-3xl space-y-3 shadow-md">
+                            <div class="flex justify-between items-start">
+                                <div class="space-y-1">
+                                    <span class="bg-slate-800 text-slate-400 text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Perkuliahan Offline</span>
+                                    <h4 class="text-xs md:text-base font-bold text-slate-300 mt-1">Tidak Ada Kelas Aktif Saat Ini</h4>
+                                    <p class="text-[10px] md:text-xs text-slate-500">Mendeteksi waktu sistem: <span class="font-bold text-indigo-400">${stringHari}, pukul ${stringJam}</span>.</p>
+                                </div>
+                                <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-500">
+                                    <i data-lucide="calendar-x" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="space-y-1">
+                        <h3 class="text-lg md:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">Ringkasan Akademik</h3>
+                        <p class="text-slate-400 text-[11px] md:text-xs lg:text-sm leading-relaxed">Pantau progres kuliahmu minggu ini secara real-time.</p>
+                    </div>
+
+                    <!-- Kartu Status Utama -->
+                    <div class="grid grid-cols-2 gap-3.5 md:gap-6">
+                        <div class="bg-gradient-to-br from-indigo-500/20 to-indigo-600/5 border border-indigo-500/30 p-3.5 md:p-6 lg:p-8 rounded-2xl md:rounded-3xl shadow-lg flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[9px] md:text-xs font-bold text-indigo-400 uppercase tracking-widest">IPK Terakhir</span>
+                                <h2 class="text-2xl md:text-4xl lg:text-5xl font-black text-white mt-1 md:mt-2">3.84</h2>
+                            </div>
+                            <span class="text-[9px] md:text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Naik dari Smt lalu
+                            </span>
+                        </div>
+                        <div class="bg-gradient-to-br from-emerald-500/20 to-emerald-600/5 border border-emerald-500/30 p-3.5 md:p-6 lg:p-8 rounded-2xl md:rounded-3xl shadow-lg flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[9px] md:text-xs font-bold text-emerald-400 uppercase tracking-widest">SKS Lulus</span>
+                                <h2 class="text-2xl md:text-4xl lg:text-5xl font-black text-white mt-1 md:mt-2">84 <span class="text-xs md:text-lg lg:text-xl text-slate-400 font-normal">/ 144</span></h2>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1 md:h-2 rounded-full overflow-hidden">
+                                <div class="w-[58%] h-full bg-emerald-500 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slot Konten Kelas Live Dinamis -->
+                    ${liveCardHTML}
+
+                    <!-- Panel Kontrol Simulasi (UX Enhancement agar bisa diuji kapanpun) -->
+                    <div class="bg-slate-900/30 border border-slate-800/60 p-4 rounded-2xl space-y-3">
+                        <span class="text-[10px] md:text-xs font-bold text-indigo-400 uppercase tracking-wider block">Panel Kontrol Waktu (Uji Status LIVE)</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setSimulasiMode(false)" class="text-[10px] md:text-xs px-3 py-1.5 rounded-lg font-bold transition-all ${!statusSimulasi ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+                                ⏰ Gunakan Waktu Nyata
+                            </button>
+                            <button onclick="setSimulasiMode(true, 2, 14, 0)" class="text-[10px] md:text-xs px-3 py-1.5 rounded-lg font-bold transition-all ${statusSimulasi && simulasiHari === 2 ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+                                ⚡ Simulasi Selasa 14:00 (Web Mobile Live)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+            jadwal: () => {
+                const infoWaktu = dapatkanKelasAktif();
+                
+                // Urutkan kelas berdasarkan hari kuliah
+                const jadwalCardsHTML = JADWAL_KULIAH.map(kelas => {
+                    const isLive = infoWaktu.kelas && infoWaktu.kelas.id === kelas.id;
+                    const livePulseBorder = isLive ? 'border-2 border-indigo-500 shadow-lg shadow-indigo-600/15 relative overflow-hidden bg-slate-900' : 'bg-slate-900 border-l-4 ' + kelas.warnaBorder;
+                    const liveBadge = isLive ? `<span class="bg-indigo-500/20 text-indigo-400 text-[8px] md:text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider animate-pulse flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> LIVE</span>` : '';
+
+                    return `
+                        <div class="p-4 md:p-5 lg:p-6 rounded-r-2xl rounded-l-md hover:bg-slate-900/80 transition-all ${livePulseBorder}">
+                            ${isLive ? '<div class="absolute top-0 right-0 w-24 h-24 bg-indigo-600/5 rounded-full blur-xl"></div>' : ''}
+                            <div class="flex justify-between items-start mb-1 relative z-10">
+                                <h4 class="text-xs md:text-base lg:text-lg font-bold ${isLive ? 'text-indigo-300' : 'text-white'}">${kelas.nama}</h4>
+                                <div class="flex items-center gap-1.5 shrink-0 ml-2">
+                                    ${liveBadge}
+                                    <span class="text-[9px] md:text-xs font-bold ${kelas.warnaBgText} px-2 py-1 rounded-lg">${kelas.mulai} - ${kelas.selesai}</span>
+                                </div>
+                            </div>
+                            <p class="text-[10px] md:text-xs lg:text-sm text-slate-400 relative z-10">${kelas.namaHari} • ${kelas.ruang} • ${kelas.sks} SKS • ${kelas.dosen}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="space-y-1">
+                        <h3 class="text-lg md:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">Jadwal Kuliah</h3>
+                        <p class="text-slate-400 text-[11px] md:text-xs lg:text-sm leading-relaxed">Daftar mata kuliah semester aktif Anda.</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${jadwalCardsHTML}
+                    </div>
+                `;
+            },
+            tugas: () => `
+                <div class="space-y-1">
+                    <h3 class="text-lg md:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">Tugas & Praktikum</h3>
+                    <p class="text-slate-400 text-[11px] md:text-xs lg:text-sm leading-relaxed">Perhatikan batas tenggat pengumpulan tugas.</p>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-slate-900 border border-slate-800 p-4 md:p-5 lg:p-6 rounded-2xl flex items-start gap-3.5 hover:border-indigo-500/30 transition-all shadow-md">
+                        <div class="p-2 md:p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 shrink-0">
+                            <i data-lucide="clock" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs md:text-base lg:text-lg font-bold text-white truncate">Tugas Mandiri Pelaporan Keuangan</h4>
+                            <p class="text-[10px] md:text-xs text-slate-400 mt-0.5">Sistem Informasi Akuntansi</p>
+                            <div class="flex justify-between items-center mt-3 pt-3 border-t border-slate-800/60">
+                                <span class="text-[9px] md:text-xs font-bold text-rose-400">Sisa 6 Jam Lagi!</span>
+                                <button class="text-[10px] md:text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-bold transition-all active:scale-95">Kirim</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 md:p-5 lg:p-6 rounded-2xl flex items-start gap-3.5 opacity-75 shadow-md">
+                        <div class="p-2 md:p-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-400 shrink-0">
+                            <i data-lucide="check-circle" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs md:text-base lg:text-lg font-bold text-slate-300 truncate line-through">Akses API Sederhana</h4>
+                            <p class="text-[10px] md:text-xs text-slate-500 mt-0.5">Pemrograman Web Mobile</p>
+                            <div class="mt-2 text-[8px] md:text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-md inline-block font-semibold">
+                                Selesai Diperiksa (Skor: 95/100)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            notifikasi: () => `
+                <div class="space-y-1">
+                    <h3 class="text-lg md:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">Pemberitahuan</h3>
+                    <p class="text-slate-400 text-[11px] md:text-xs lg:text-sm leading-relaxed">Informasi terpusat dari dosen dan akademik.</p>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-indigo-600/10 border border-indigo-500/20 p-4 rounded-2xl flex gap-3 shadow-sm">
+                        <div class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0 animate-pulse"></div>
+                        <div class="space-y-0.5">
+                            <p class="text-[11px] md:text-xs lg:text-sm text-slate-200 leading-relaxed"><span class="font-bold text-indigo-300">Bpk. Ricky Rohmanto.M.Kom:</span> Nilai Kuis Analisi Perancangan Sistem Informasi telah dipublikasikan di portal akademik.</p>
+                            <span class="text-[9px] md:text-[10px] text-slate-500 mt-1 block">10 menit yang lalu</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex gap-3 shadow-sm">
+                        <div class="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0"></div>
+                        <div class="space-y-0.5">
+                            <p class="text-[11px] md:text-xs lg:text-sm text-slate-300 leading-relaxed"><span class="font-bold text-rose-450">Pengumuman:</span> Batas akhir pengisian KRS online diperpanjang hingga Jumat ini.</p>
+                            <span class="text-[9px] md:text-[10px] text-slate-500 mt-1 block">2 jam yang lalu</span>
+                        </div>
+                    </div>
+                </div>
+            `,
+            profil: () => `
+                <div class="text-center py-4">
+                    <!-- Trigger unggah foto dengan meng-klik area avatar -->
+                    <div class="relative w-24 h-24 md:w-32 md:h-32 mx-auto mb-3 cursor-pointer group" onclick="triggerPhotoUpload()" title="Klik untuk ganti foto profil">
+                        <!-- File Input Tersembunyi -->
+                        <input type="file" id="upload-photo-input" class="hidden" accept="image/*" onchange="uploadPhoto(event)">
+                        
+                        <!-- Foto Profil Halaman Profil / Fallback Initials NA -->
+                        <div id="profile-avatar" class="w-full h-full rounded-full overflow-hidden bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white text-3xl md:text-4xl font-black shadow-lg relative">
+                            <img id="profile-img" src="" alt="Profile" class="w-full h-full object-cover hidden" onerror="handleImgError(this)">
+                            <span id="profile-initials">NA</span>
+                            
+                            <!-- Overlay Kamera Saat Hover -->
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity rounded-full text-white text-[10px] md:text-xs font-semibold gap-1">
+                                <i data-lucide="camera" class="w-5 h-5 md:w-6 md:h-6"></i>
+                                <span>Ganti Foto</span>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 right-1.5 w-7 h-7 md:w-8 md:h-8 bg-emerald-500 border-4 border-slate-950 rounded-full flex items-center justify-center text-white">
+                            <i data-lucide="check" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Tombol opsional tambahan agar jelas -->
+                    <button onclick="triggerPhotoUpload()" class="mt-1 mb-4 text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-1.5 rounded-full hover:bg-indigo-500 hover:text-white transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                        <span>Pilih Foto dari Perangkat</span>
+                    </button>
+
+                    <h3 class="text-base md:text-xl lg:text-2xl font-extrabold text-white">Neysa Anindytha Ridwan</h3>
+                    <p class="text-xs text-indigo-400 font-medium mt-0.5">NIM. 242302019</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800/60 shadow-md">
+                    <div class="p-4 flex justify-between items-center hover:bg-slate-900/30 transition-colors">
+                        <div class="flex items-center gap-3 text-slate-300">
+                            <i data-lucide="mail" class="w-4 h-4 md:w-5 md:h-5 text-slate-500"></i>
+                            <span class="text-[11px] md:text-sm lg:text-base font-medium">neysanindytyha@gmail.com</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex justify-between items-center hover:bg-slate-900/30 transition-colors">
+                        <div class="flex items-center gap-3 text-slate-300">
+                            <i data-lucide="shield-check" class="w-4 h-4 md:w-5 md:h-5 text-slate-500"></i>
+                            <span class="text-[11px] md:text-sm lg:text-base font-medium">Status Akun: Status Aktif</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs md:text-sm font-bold py-3.5 rounded-xl transition-all hover:bg-rose-500 hover:text-white mt-4 shadow-sm active:scale-[0.98]">
+                    Keluar dari Aplikasi
+                </button>
+            `
+        };
+
+        // 1. Splash Screen Timer
+        window.addEventListener('DOMContentLoaded', () => {
+            // Re-render lucide icons awal
+            lucide.createIcons();
+            
+            // Sinkronisasi foto profil header di awal
+            syncHeaderPhoto();
+            
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.classList.add('opacity-0', 'pointer-events-none');
+                
+                // Tampilkan halaman login setelah splash selesai fade-out
+                setTimeout(() => {
+                    document.getElementById('login-page').classList.remove('hidden');
+                }, 300);
+            }, 2000); // Durasi splash screen 2 detik
+        });
+
+        // 2. Autentikasi Login Sederhana
+        function handleLogin(event) {
+            event.preventDefault(); // Mencegah reload form bawaan
+            
+            // Transisi menyembunyikan halaman login dan memunculkan main app
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('app-content').classList.add('flex');
+            
+            // Set menu default awal ke dashboard
+            navigateTo('dashboard');
+        }
+
+        // 2B. Kontrol Navigasi Lupa Password
+        function navigateToForgotPassword() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('forgot-password-page').classList.remove('hidden');
+            
+            // Atur ulang state form pemulihan
+            document.getElementById('forgot-error').classList.add('hidden');
+            document.getElementById('forgot-success').classList.add('hidden');
+            document.getElementById('forgot-form').reset();
+            document.getElementById('btn-forgot-submit').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function backToLogin() {
+            document.getElementById('forgot-password-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const nimVal = document.getElementById('forgot-nim').value;
+            const errBanner = document.getElementById('forgot-error');
+            const successBanner = document.getElementById('forgot-success');
+            const submitBtn = document.getElementById('btn-forgot-submit');
+
+            // Simulasi pencocokan database NIM (NIM Valid demo: 210411001)
+            if (nimVal === '210411001') {
+                errBanner.classList.add('hidden');
+                successBanner.classList.remove('hidden');
+                submitBtn.classList.add('hidden'); // Sembunyikan tombol kirim setelah sukses
+            } else {
+                successBanner.classList.add('hidden');
+                errBanner.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // 3. SPA Engine / Routing Mekanisme Dinamis
+        function navigateTo(pageKey) {
+            const container = document.getElementById('spa-container');
+            
+            // Render konten dinamis dari pageGenerators
+            if (pageGenerators[pageKey]) {
+                container.innerHTML = pageGenerators[pageKey]();
+            } else {
+                container.innerHTML = `<h2>Halaman Tidak Ditemukan</h2>`;
+            }
+            
+            // Reset state scroll container agar kembali ke atas tiap ganti menu
+            container.scrollTop = 0;
+
+            // Perbarui visual aktif/non-aktif pada tombol Navigasi Bawah
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-400', 'bg-indigo-600/10');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`nav-${pageKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-indigo-400', 'bg-indigo-600/10');
+            }
+
+            // Jalankan sinkronisasi foto jika membuka halaman profil
+            if (pageKey === 'profil') {
+                const profileImg = document.getElementById('profile-img');
+                const profileInitials = document.getElementById('profile-initials');
+                if (USER_PHOTO_URL && USER_PHOTO_URL.trim() !== "" && USER_PHOTO_URL !== "https://placehold.co/150x150/6366f1/ffffff?text=NA") {
+                    profileImg.src = USER_PHOTO_URL;
+                    profileImg.classList.remove('hidden');
+                    profileInitials.classList.add('hidden');
+                } else {
+                    profileImg.classList.add('hidden');
+                    profileInitials.classList.remove('hidden');
+                }
+            }
+
+            // Selalu panggil fungsi ini agar icon dari Lucide yang baru di-render bisa terbaca
+            lucide.createIcons();
+        }
+
+        // 4. Logout / Kembali ke halaman login
+        function logout() {
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('flex');
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+        }
+    </script>
+
+    <!-- Kustomisasi Animasi Khusus via CSS Keyframes -->
+    <style>
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+    </style>
+</body>
+</html>

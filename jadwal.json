@@ -1,0 +1,30 @@
+{
+  "200526": [
+    {
+      "mata_kuliah": "Analisi Peranacangan Sistem Informasi",
+      "mulai": "07:30",
+      "selesai": "10:00",
+      "ruangan": "A206",
+      "dosen": "Bpk. Ricky Rohmanto M.Kom",
+      "hari": "Senin"
+    },
+    {
+      "mata_kuliah": "Sistem Informasi Akuntansi",
+      "mulai": "07:30",
+      "selesai": "10:00",
+      "ruangan": "Lab B302",
+      "dosen": "Bpk. Nano Supriyatno",
+      "hari": "Selasa"
+    }
+  ],
+  "210526": [
+    {
+      "mata_kuliah": "Basis Data Terdistribusi",
+      "mulai": "13:30",
+      "selesai": "15:20",
+      "ruangan": "Lab Basis Data",
+      "dosen": "Bpk. Dedi",
+      "hari": "Selasa"
+    }
+  ]
+}
